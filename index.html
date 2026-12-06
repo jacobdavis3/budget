@@ -235,10 +235,20 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const current = readState();
-    const needsIds = current.needsIds;
+    let dirty = current.needsIds;
     delete current.needsIds;
+    // Rows that were in the sheet last time but are gone now were deleted by you in the sheet:
+    // remember that, so your devices delete them too instead of putting them back.
+    const known = readKnown();
+    if (known) {
+      const present = new Set(current.categories.concat(current.transactions).map(x => x.id));
+      const now = Date.now();
+      known.forEach(id => {
+        if (!present.has(id) && !(id in current.deleted)) { current.deleted[id] = now; dirty = true; }
+      });
+    }
     const merged = mergeStates(current, body.state || {});
-    const changed = needsIds || JSON.stringify(merged) !== JSON.stringify(current);
+    const changed = dirty || JSON.stringify(merged) !== JSON.stringify(current);
     if (changed) writeState(merged);
     const props = PropertiesService.getScriptProperties();
     const today = Utilities.formatDate(new Date(), SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
@@ -250,6 +260,11 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function readKnown() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('Known');
+  return sh ? rows(sh).map(r => String(r[0])).filter(Boolean) : null;
 }
 
 function ver(it) { return Number(it.updated || it.created || 0); }
@@ -304,8 +319,15 @@ function readState() {
       color: String(r[2] || '#6b7385'),
       updated: Number(r[4]) || 0
     }));
-  const catByName = {};
-  categories.forEach(c => catByName[c.name.toLowerCase()] = c.id);
+  const catByName = {}, nameById = {};
+  categories.forEach(c => { catByName[c.name.toLowerCase()] = c.id; nameById[c.id] = c.name.toLowerCase(); });
+  // The Category column you see wins over the hidden Category ID, so changing a transaction's
+  // category in the sheet sticks (as long as the new name is one of your categories).
+  const categoryFor = (r) => {
+    const shown = String(r[3]).toLowerCase(), byName = catByName[shown], id = String(r[6] || '');
+    if (byName && byName !== id) { needsIds = true; return byName; }
+    return id || '';
+  };
   const transactions = rows(getSheet('Transactions', TX_H))
     .filter(r => r[0] !== '' && r[4] !== '')
     .map(r => {
@@ -315,7 +337,7 @@ function readState() {
         date: toYmd(r[0], tz),
         type: type,
         desc: String(r[2]),
-        category: type === 'income' ? null : String(r[6] || catByName[String(r[3]).toLowerCase()] || ''),
+        category: type === 'income' ? null : categoryFor(r),
         amount: Math.round(Math.abs(Number(r[4])) * 100),
         created: Number(r[7]) || 0,
         updated: Number(r[8]) || 0
@@ -362,6 +384,9 @@ function writeState(state) {
   replaceRows(tx, TX_H, txRows);
   replaceRows(cat, CAT_H, catRows);
   replaceRows(del, DEL_H, delRows);
+  const known = getSheet('Known', ['ID']); // what we wrote, so we can spot rows you delete in the sheet
+  replaceRows(known, ['ID'], state.categories.concat(state.transactions).map(x => [x.id]));
+  if (!known.isSheetHidden()) known.hideSheet();
   tx.hideColumns(6, 4);   // ID, Category ID, Created, Updated: needed for syncing, not for reading
   cat.hideColumns(4, 2);  // ID, Updated
   if (!del.isSheetHidden()) del.hideSheet(); // remembers deletions so other devices don't bring them back
