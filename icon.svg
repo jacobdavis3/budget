@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fd17a"/>
+      <stop offset=".55" stop-color="#0b8f55"/>
+      <stop offset="1" stop-color="#05452c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".46" r=".5">
+      <stop offset="0" stop-color="#fff6c2" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff6c2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe680"/>
+      <stop offset=".5" stop-color="#ffc21a"/>
+      <stop offset="1" stop-color="#e08a00"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d98200"/>
+      <stop offset="1" stop-color="#ffe27a"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b86a00"/>
+      <stop offset="1" stop-color="#7a4300"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="236" r="230" fill="url(#glow)"/>
+  <circle cx="256" cy="290" r="150" fill="#033a24" opacity=".35"/>
+  <circle cx="256" cy="268" r="150" fill="url(#edge)"/>
+  <circle cx="256" cy="252" r="150" fill="url(#coin)"/>
+  <circle cx="256" cy="252" r="122" fill="none" stroke="url(#rim)" stroke-width="10"/>
+  <text x="256" y="320" text-anchor="middle" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="190" fill="#b86a00">$</text>
+  <text x="256" y="314" text-anchor="middle" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="190" fill="#fff3b8">$</text>
+  <path d="M150 190 A120 120 0 0 1 250 128" fill="none" stroke="#fffbe6" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+  <path d="M402 96 L412 124 L440 134 L412 144 L402 172 L392 144 L364 134 L392 124 Z" fill="#fffbe6"/>
+  <path d="M112 380 L118 396 L134 402 L118 408 L112 424 L106 408 L90 402 L106 396 Z" fill="#fffbe6" opacity=".9"/>
+  <path d="M420 330 L424 341 L435 345 L424 349 L420 360 L416 349 L405 345 L416 341 Z" fill="#fffbe6" opacity=".75"/>
+</svg>
